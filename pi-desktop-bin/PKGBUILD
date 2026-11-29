@@ -9,7 +9,7 @@
 # commit; do not edit them by hand.
 
 pkgname=pi-desktop-bin
-pkgver=0.24.0_beta.6.r7000.g16b863e
+pkgver=0.24.0_beta.7.r7016.g4ee10a8
 pkgrel=1
 pkgdesc="Local-first AI coding agent desktop: Electron UI and Rust host core (prebuilt)"
 arch=('x86_64')
@@ -47,8 +47,8 @@ depends=(
 )
 conflicts=('pi-desktop' 'pi-desktop-git')
 provides=('pi-desktop')
-source=("https://github.com/WWSS11/pi-desktop-aur/releases/download/v0.24.0_beta.6.r7000.g16b863e/pi-desktop-git-0.24.0_beta.6.r7000.g16b863e-1-x86_64.pkg.tar.zst")
-sha256sums=('c1c8cfe01cd221424d6ced23089eb58a6da06f5f337a1f2113e0d052759fb8fd')
+source=("https://github.com/WWSS11/pi-desktop-aur/releases/download/v0.24.0_beta.7.r7016.g4ee10a8/pi-desktop-git-0.24.0_beta.7.r7016.g4ee10a8-1-x86_64.pkg.tar.zst")
+sha256sums=('e0ba43e07cfdd3cad2cb85c89e529df07ff37d529f4e11759a10af0de8f3ba07')
 
 package() {
   bsdtar -x -f "$srcdir"/*.pkg.tar.zst -C "$pkgdir" opt usr
