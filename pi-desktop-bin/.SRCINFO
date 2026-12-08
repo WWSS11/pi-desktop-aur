@@ -1,6 +1,6 @@
 pkgbase = pi-desktop-bin
 	pkgdesc = Local-first AI coding agent desktop: Electron UI and Rust host core (prebuilt)
-	pkgver = 0.25.0_beta.2.r7280.g257e0ce
+	pkgver = 0.25.0_beta.2.r7330.g71e9c9e
 	pkgrel = 1
 	url = https://github.com/WWSS11/pi-desktop-aur
 	arch = x86_64
@@ -36,7 +36,7 @@ pkgbase = pi-desktop-bin
 	provides = pi-desktop
 	conflicts = pi-desktop
 	conflicts = pi-desktop-git
-	source = https://github.com/WWSS11/pi-desktop-aur/releases/download/v0.25.0_beta.2.r7280.g257e0ce/pi-desktop-git-0.25.0_beta.2.r7280.g257e0ce-1-x86_64.pkg.tar.zst
-	sha256sums = 6a58b6cab9a1d33661626d6605a1746aefc1ef66d32214656ce9b430a6c1af57
+	source = https://github.com/WWSS11/pi-desktop-aur/releases/download/v0.25.0_beta.2.r7330.g71e9c9e/pi-desktop-git-0.25.0_beta.2.r7330.g71e9c9e-1-x86_64.pkg.tar.zst
+	sha256sums = eccd8e4764cd0ec13748a3ed080f7720e7566563b16d55efe325119432f46411
 
 pkgname = pi-desktop-bin
