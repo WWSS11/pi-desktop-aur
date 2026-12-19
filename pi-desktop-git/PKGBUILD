@@ -59,7 +59,12 @@ makedepends=(
 )
 conflicts=('pi-desktop' 'pi-desktop-bin')
 provides=('pi-desktop')
-source=("PI-Desktop::git+https://github.com/vastsa/PI-Desktop.git#branch=main")
+# CI pins the commit it checked; local builds still follow upstream main.
+_upstream_ref='branch=main'
+if [[ -n "${PI_DESKTOP_COMMIT:-}" ]]; then
+  _upstream_ref="commit=${PI_DESKTOP_COMMIT}"
+fi
+source=("PI-Desktop::git+https://github.com/vastsa/PI-Desktop.git#${_upstream_ref}")
 sha256sums=('SKIP')
 
 _pnpm_path() {

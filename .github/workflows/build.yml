@@ -17,7 +17,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: write
+  contents: read
 
 env:
   UPSTREAM_REPO: vastsa/PI-Desktop
@@ -56,8 +56,13 @@ jobs:
       - name: Fetch upstream commit
         id: sha
         run: |
-          SHA=$(curl -fsSL "https://api.github.com/repos/${UPSTREAM_REPO}/commits/${UPSTREAM_BRANCH}" \
-            | python3 -c "import json,sys;print(json.load(sys.stdin)['sha'])")
+          ref="refs/heads/${UPSTREAM_BRANCH}"
+          result=$(git ls-remote --exit-code "https://github.com/${UPSTREAM_REPO}.git" "$ref")
+          IFS=$'\t' read -r SHA resolved_ref <<< "$result"
+          if [[ "$resolved_ref" != "$ref" || ! "$SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "::error::Could not resolve ${UPSTREAM_REPO} ${ref} to a commit SHA"
+            exit 1
+          fi
           echo "sha=${SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Compare with last built
@@ -79,8 +84,10 @@ jobs:
     if: needs.check.outputs.needs_build == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    permissions:
+      contents: write
     container:
-      image: archlinux/archlinux:latest
+      image: ghcr.io/archlinux/archlinux:latest
       options: --user root
     steps:
       # archlinux:latest is the minimal `base` image; git is required before
@@ -138,15 +145,17 @@ jobs:
           git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Build pi-desktop-git package
+        env:
+          UPSTREAM_SHA: ${{ needs.check.outputs.upstream_sha }}
         run: |
           set -euo pipefail
           sed -i 's/ debug / !debug /' /etc/makepkg.conf
           printf 'PACKAGER="WWSS11 <3244364961@qq.com>"\n' >> /etc/makepkg.conf
           cd repo/pi-desktop-git
           set -o pipefail
-          if ! su builder -c "CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS} CARGO_INCREMENTAL=0 makepkg -f --noconfirm --nodeps" 2>&1 | tee /tmp/makepkg.log; then
+          if ! su builder -c "PI_DESKTOP_COMMIT=${UPSTREAM_SHA} CARGO_BUILD_JOBS=${CARGO_BUILD_JOBS} CARGO_INCREMENTAL=0 makepkg -f --noconfirm --nodeps" 2>&1 | tee /tmp/makepkg.log; then
             if grep -q 'ERR_PNPM_OUTDATED_LOCKFILE' /tmp/makepkg.log; then
-              echo "::error title=Upstream lockfile out of sync::vastsa/PI-Desktop@main has a pnpm-lock.yaml that does not match its workspace package.json files, so the workspace cannot be installed reproducibly. Nothing was published; the next scheduled run retries automatically."
+              echo "::error title=Upstream lockfile out of sync::vastsa/PI-Desktop@${UPSTREAM_SHA} has a pnpm-lock.yaml that does not match its workspace package.json files, so the workspace cannot be installed reproducibly. Nothing was published; the next scheduled run retries automatically."
             else
               echo "::error title=pi-desktop-git build failed::makepkg exited non-zero, see the log above."
             fi
